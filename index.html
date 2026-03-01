@@ -1,0 +1,3482 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NIGHTMARE WEB - L'Antre des Âmes</title>
+    
+    <!-- EmailJS -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        @keyframes flicker {
+            0% { opacity: 1; }
+            5% { opacity: 0.3; text-shadow: 0 0 15px #8B0000; }
+            10% { opacity: 1; }
+            15% { opacity: 0.2; text-shadow: 0 0 20px #FF0000; }
+            20% { opacity: 1; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes pulseRed {
+            0% { box-shadow: 0 0 20px #8B0000; }
+            50% { box-shadow: 0 0 80px #FF0000; }
+            100% { box-shadow: 0 0 20px #8B0000; }
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        @keyframes soulFloat {
+            0% { transform: translateY(0px); opacity: 0.8; }
+            50% { transform: translateY(-10px); opacity: 1; }
+            100% { transform: translateY(0px); opacity: 0.8; }
+        }
+
+        @keyframes mysticGlow {
+            0% { filter: drop-shadow(0 0 5px #8B0000); }
+            50% { filter: drop-shadow(0 0 20px #FF0000) drop-shadow(0 0 30px #C9BEFF); }
+            100% { filter: drop-shadow(0 0 5px #8B0000); }
+        }
+
+        @keyframes ritualSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        body {
+            background-color: #262626;
+            color: #C9BEFF;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        .navbar {
+            background-color: #1a1a1a;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 3px solid #8B0000;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            color: #8B0000;
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            animation: flicker 3s infinite;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            color: #C9BEFF;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .nav-links a:hover {
+            color: #FF0000;
+        }
+
+        .nav-links a.active {
+            border-bottom: 2px solid #8B0000;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            padding: 0.3rem 1rem;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        .lang-selector {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .lang-selector button {
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            padding: 0.3rem 0.6rem;
+            cursor: pointer;
+        }
+
+        .lang-selector button:hover,
+        .lang-selector button.active {
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        /* Affichage des âmes */
+        .souls-display {
+            background: linear-gradient(135deg, #1a0000, #330000);
+            border: 2px solid #8B0000;
+            border-radius: 20px;
+            padding: 0.3rem 1rem;
+            margin-right: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            animation: soulFloat 3s infinite;
+        }
+
+        .souls-icon {
+            color: #C9BEFF;
+            font-size: 1.2rem;
+        }
+
+        .souls-count {
+            color: #FF4444;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Bouton de suppression - visible seulement pour les propriétaires */
+        .delete-btn {
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            padding: 0.3rem 0.6rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        .delete-btn:hover {
+            background-color: #8B0000;
+            color: #000;
+            animation: shake 0.5s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 2rem;
+            animation: flicker 4s infinite;
+        }
+
+        /* Barre d'accueil */
+        .welcome-bar {
+            background: linear-gradient(135deg, #1a0000, #330000);
+            border: 3px solid #8B0000;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            animation: pulseRed 3s infinite;
+        }
+
+        .welcome-text h2 {
+            color: #FF9999;
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .welcome-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .welcome-btn {
+            padding: 1rem 2rem;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .welcome-btn.signup {
+            background-color: #8B0000;
+            color: #fff;
+        }
+
+        .welcome-btn.signup:hover {
+            background-color: #FF0000;
+            box-shadow: 0 0 30px #FF0000;
+        }
+
+        .welcome-btn.signin {
+            background-color: transparent;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+        }
+
+        .welcome-btn.signin:hover {
+            background-color: #8B0000;
+            color: #fff;
+        }
+
+        /* Page d'inscription (avant connexion) */
+        .inscription-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #1a1a1a;
+            border: 3px solid #8B0000;
+            padding: 3rem;
+            text-align: center;
+            animation: pulseRed 3s infinite;
+        }
+
+        .inscription-container h2 {
+            color: #FF4444;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            animation: flicker 2s infinite;
+        }
+
+        .inscription-container p {
+            color: #FF9999;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            line-height: 1.6;
+        }
+
+        .inscription-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        .inscription-btn {
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .inscription-btn.signup {
+            background-color: #8B0000;
+            color: #fff;
+        }
+
+        .inscription-btn.signup:hover {
+            background-color: #FF0000;
+            box-shadow: 0 0 30px #FF0000;
+        }
+
+        .inscription-btn.signin {
+            background-color: transparent;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+        }
+
+        .inscription-btn.signin:hover {
+            background-color: #8B0000;
+            color: #fff;
+        }
+
+        /* Auth forms */
+        .auth-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background-color: #1a1a1a;
+            border: 3px solid #8B0000;
+            padding: 2rem;
+        }
+
+        .auth-tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #8B0000;
+        }
+
+        .auth-tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            opacity: 0.6;
+            color: #C9BEFF;
+        }
+
+        .auth-tab:hover,
+        .auth-tab.active {
+            opacity: 1;
+            color: #FF4444;
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #FF9999;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #262626;
+            border: 2px solid #8B0000;
+            color: #C9BEFF;
+        }
+
+        .form-group input:focus {
+            border-color: #FF0000;
+            outline: none;
+        }
+
+        /* Validateur email */
+        .email-validator {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            border: 2px dashed #8B0000;
+            display: flex;
+            justify-content: space-between;
+            background-color: #1a0000;
+        }
+
+        .validator-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .validator-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: #8B0000;
+        }
+
+        .validator-indicator.valid {
+            background-color: #00FF00;
+            box-shadow: 0 0 20px #00FF00;
+        }
+
+        .validator-btn {
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            padding: 0.2rem 0.5rem;
+            cursor: pointer;
+        }
+
+        .validator-btn:hover {
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.8rem;
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background-color: #8B0000;
+            color: #000;
+            box-shadow: 0 0 30px #FF0000;
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 1rem;
+            display: none;
+            text-align: center;
+            border: 2px solid;
+        }
+
+        .message.error {
+            background-color: #1a0000;
+            border-color: #FF0000;
+            color: #FF6666;
+        }
+
+        .message.success {
+            background-color: #001a00;
+            border-color: #00FF00;
+            color: #99FF99;
+        }
+
+        /* Messages programmés */
+        .scheduled-messages {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 1000;
+        }
+
+        .scheduled-message {
+            background-color: #1a0000;
+            border: 3px solid #8B0000;
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            color: #FF9999;
+            animation: slideIn 0.5s, pulseRed 2s infinite;
+        }
+
+        /* Modal de suppression */
+        .delete-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 10000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .delete-modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a0000;
+            border: 5px solid #8B0000;
+            padding: 3rem;
+            max-width: 500px;
+            text-align: center;
+            animation: pulseRed 2s infinite;
+        }
+
+        .modal-content h2 {
+            color: #FF0000;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: flicker 1s infinite;
+        }
+
+        .modal-content p {
+            color: #FF9999;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .confirm-code {
+            color: #FF4444;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            letter-spacing: 5px;
+            animation: flicker 1s infinite;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: #262626;
+            border: 2px solid #8B0000;
+            color: #C9BEFF;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .modal-btn.confirm {
+            background: #8B0000;
+            color: white;
+        }
+
+        .modal-btn.confirm:hover {
+            background: #FF0000;
+            box-shadow: 0 0 30px #FF0000;
+        }
+
+        .modal-btn.cancel {
+            background: transparent;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+        }
+
+        .modal-btn.cancel:hover {
+            background: #8B0000;
+            color: #000;
+        }
+
+        /* FEED PUBLIC */
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .post {
+            background-color: #1a1a1a;
+            border: 2px solid #8B0000;
+            padding: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .post:hover {
+            transform: translateX(10px);
+            border-color: #FF0000;
+            box-shadow: -10px 0 30px rgba(255,0,0,0.3);
+        }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .post-author {
+            font-weight: bold;
+            cursor: pointer;
+            color: #FF9999;
+            text-decoration: underline;
+        }
+
+        .post-author:hover {
+            color: #FF0000;
+        }
+
+        .post-time {
+            opacity: 0.5;
+            font-size: 0.8rem;
+        }
+
+        .post-content {
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+        }
+
+        .post-media img,
+        .post-media video {
+            max-width: 100%;
+            max-height: 400px;
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #8B0000;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 1rem;
+            border-top: 2px dashed #8B0000;
+            padding-top: 1rem;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #C9BEFF;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .like-btn:hover {
+            color: #FF0000;
+        }
+
+        /* Profil */
+        .profile-header {
+            background-color: #1a1a1a;
+            border: 3px solid #8B0000;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .souls-wallet {
+            background: linear-gradient(135deg, #1a0000, #330000);
+            border: 2px solid #8B0000;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .souls-wallet span {
+            color: #FF9999;
+            font-size: 1.1rem;
+        }
+
+        .souls-wallet .souls-amount {
+            color: #FF4444;
+            font-size: 2rem;
+            font-weight: bold;
+            animation: soulFloat 3s infinite;
+        }
+
+        .new-post {
+            background-color: #1a1a1a;
+            border: 2px solid #8B0000;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .new-post textarea {
+            width: 100%;
+            padding: 1rem;
+            background-color: #262626;
+            border: 2px solid #8B0000;
+            color: #C9BEFF;
+            resize: vertical;
+            min-height: 100px;
+            margin-bottom: 1rem;
+        }
+
+        .new-post input[type="file"] {
+            margin-bottom: 1rem;
+            color: #C9BEFF;
+        }
+
+        .post-type-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .post-type {
+            padding: 0.5rem 1rem;
+            border: 2px solid #8B0000;
+            cursor: pointer;
+            opacity: 0.6;
+        }
+
+        .post-type.active {
+            opacity: 1;
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        /* Chat */
+        .chat-container {
+            display: flex;
+            gap: 2rem;
+            height: 70vh;
+        }
+
+        .user-list {
+            width: 250px;
+            background-color: #1a1a1a;
+            border: 2px solid #8B0000;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            padding: 1rem;
+            border-bottom: 2px solid #330000;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .user-item:hover {
+            background-color: #330000;
+            color: #FF0000;
+        }
+
+        .user-item.selected {
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        /* Style spécial pour le mode surveillance du maître */
+        .user-item.surveillance {
+            border-left: 5px solid #FF0000;
+            background-color: #330000;
+            animation: pulseRed 2s infinite;
+        }
+
+        .surveillance-badge {
+            color: #FF0000;
+            font-size: 0.7rem;
+            margin-left: 0.5rem;
+            animation: flicker 1s infinite;
+        }
+
+        .chat-area {
+            flex: 1;
+            background-color: #1a1a1a;
+            border: 2px solid #8B0000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 2px solid #8B0000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .surveillance-mode {
+            color: #FF0000;
+            font-size: 0.8rem;
+            animation: flicker 1s infinite;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message-item {
+            max-width: 70%;
+            padding: 0.8rem;
+            border: 2px solid #8B0000;
+        }
+
+        .message-item.sent {
+            align-self: flex-end;
+            background-color: #330000;
+        }
+
+        .message-item.received {
+            align-self: flex-start;
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            border-top: 2px solid #8B0000;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 0.8rem;
+            background-color: #262626;
+            border: 2px solid #8B0000;
+            color: #C9BEFF;
+        }
+
+        .chat-input-area button {
+            padding: 0.8rem 1.5rem;
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            cursor: pointer;
+            margin-left: 0.5rem;
+        }
+
+        .chat-input-area button:hover {
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        /* Upload */
+        .upload-container {
+            background-color: #1a1a1a;
+            border: 3px solid #8B0000;
+            padding: 2rem;
+        }
+
+        .upload-area {
+            border: 3px dashed #8B0000;
+            padding: 3rem;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+            background-color: #262626;
+        }
+
+        .upload-area:hover {
+            background-color: #330000;
+            border-color: #FF0000;
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #8B0000;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #1a1a1a;
+            border-top: 3px solid #8B0000;
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 4rem;
+            opacity: 0.5;
+        }
+
+        /* Règles */
+        .rules-container {
+            background-color: #1a1a1a;
+            border: 3px solid #8B0000;
+            padding: 2rem;
+        }
+
+        .rule-item {
+            margin-bottom: 2rem;
+            padding: 1.5rem;
+            border-left: 3px solid #8B0000;
+            background-color: #262626;
+        }
+
+        .punishment {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            background-color: #1a0000;
+            border: 2px dashed #8B0000;
+            color: #FFB6C1;
+        }
+
+        /* ===== STYLES POUR LES FONCTIONS ADMIN ===== */
+        .admin-dashboard {
+            background-color: #1a0000;
+            border: 3px solid #8B0000;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: #262626;
+            border: 2px solid #8B0000;
+            padding: 1.5rem;
+            text-align: center;
+            animation: pulseRed 3s infinite;
+        }
+
+        .stat-card h3 {
+            color: #FF9999;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-number {
+            color: #FF4444;
+            font-size: 2.5rem;
+            font-weight: bold;
+            animation: flicker 2s infinite;
+        }
+
+        .admin-section {
+            background-color: #1a0000;
+            border: 2px solid #8B0000;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .admin-section h2 {
+            color: #FF4444;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #8B0000;
+            padding-bottom: 0.5rem;
+        }
+
+        .user-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid #330000;
+            transition: 0.3s;
+        }
+
+        .user-row:hover {
+            background-color: #330000;
+        }
+
+        .user-info {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .user-email {
+            color: #FF9999;
+        }
+
+        .user-code {
+            color: #C9BEFF;
+            opacity: 0.5;
+        }
+
+        .user-role {
+            color: #FF4444;
+            font-weight: bold;
+        }
+
+        .admin-btn {
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            padding: 0.3rem 1rem;
+            cursor: pointer;
+            margin-left: 0.5rem;
+            transition: 0.3s;
+        }
+
+        .admin-btn:hover {
+            background-color: #8B0000;
+            color: #000;
+        }
+
+        .admin-btn.danger {
+            border-color: #FF0000;
+            color: #FF0000;
+        }
+
+        .admin-btn.danger:hover {
+            background-color: #FF0000;
+            color: #000;
+        }
+
+        .log-entry {
+            padding: 0.5rem;
+            border-bottom: 1px dashed #330000;
+            font-size: 0.9rem;
+            color: #C9BEFF;
+        }
+
+        .log-time {
+            color: #FF9999;
+            margin-right: 1rem;
+        }
+
+        .global-announcement {
+            background-color: #1a0000;
+            border: 3px solid #FF0000;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            animation: pulseRed 2s infinite;
+        }
+
+        .global-announcement p {
+            color: #FF9999;
+        }
+
+        /* ===== STYLES POUR SERVICES DU SITE AVEC IA ===== */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .service-card {
+            background: linear-gradient(145deg, #1a0000, #330000);
+            border: 3px solid #8B0000;
+            padding: 2rem;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            animation: pulseRed 3s infinite;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: "🕷️";
+            position: absolute;
+            top: -20px;
+            right: -20px;
+            font-size: 4rem;
+            opacity: 0.1;
+            transform: rotate(45deg);
+        }
+
+        .service-card:hover {
+            transform: scale(1.05);
+            border-color: #FF0000;
+            box-shadow: 0 0 50px rgba(255,0,0,0.3);
+        }
+
+        .service-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            animation: mysticGlow 3s infinite;
+        }
+
+        .service-title {
+            color: #FF4444;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+
+        .service-description {
+            color: #FF9999;
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+
+        .service-price {
+            color: #00FF00;
+            font-size: 1.3rem;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00FF00;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .service-price .soul-icon {
+            color: #C9BEFF;
+            animation: soulFloat 2s infinite;
+        }
+
+        .service-features {
+            list-style: none;
+            margin: 1rem 0;
+            text-align: right;
+        }
+
+        .service-features li {
+            margin: 0.5rem 0;
+            color: #C9BEFF;
+            border-bottom: 1px dashed #8B0000;
+            padding: 0.5rem;
+        }
+
+        .service-features li::before {
+            content: "🕷️ ";
+            margin-left: 0.5rem;
+        }
+
+        .service-request-btn {
+            background: none;
+            border: 2px solid #8B0000;
+            color: #8B0000;
+            padding: 0.8rem 2rem;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 1rem;
+            transition: 0.3s;
+            width: 100%;
+        }
+
+        .service-request-btn:hover:not(:disabled) {
+            background-color: #8B0000;
+            color: #000;
+            box-shadow: 0 0 30px #FF0000;
+        }
+
+        .service-request-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            border-color: #666;
+        }
+
+        /* Modal de service */
+        .service-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.95);
+            z-index: 2000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .service-modal.active {
+            display: flex;
+        }
+
+        .service-modal-content {
+            background: linear-gradient(145deg, #1a0000, #330000);
+            border: 5px solid #8B0000;
+            padding: 3rem;
+            max-width: 600px;
+            text-align: center;
+            animation: pulseRed 2s infinite;
+        }
+
+        .ritual-animation {
+            font-size: 4rem;
+            margin: 1rem 0;
+            animation: ritualSpin 4s infinite linear;
+        }
+
+        .ai-response {
+            background: #000;
+            border: 2px solid #8B0000;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            color: #C9BEFF;
+            font-style: italic;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .ai-thinking {
+            color: #FF9999;
+            animation: flicker 1s infinite;
+        }
+
+        .requests-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .request-item {
+            background-color: #1a0000;
+            border: 2px solid #8B0000;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            color: #FF9999;
+        }
+
+        .request-service {
+            color: #FF4444;
+            font-weight: bold;
+        }
+
+        .request-status {
+            padding: 0.2rem 0.5rem;
+            border-radius: 3px;
+        }
+
+        .request-status.completed {
+            background-color: #00FF00;
+            color: #000;
+        }
+
+        .request-message {
+            margin: 0.5rem 0;
+            color: #C9BEFF;
+        }
+
+        .request-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .service-stats {
+            display: flex;
+            gap: 2rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background-color: #1a0000;
+            border: 2px solid #8B0000;
+        }
+
+        .service-stat {
+            text-align: center;
+            flex: 1;
+        }
+
+        .service-stat-value {
+            color: #FF4444;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .service-stat-label {
+            color: #FF9999;
+            font-size: 0.9rem;
+        }
+
+        /* Section de gain d'âmes */
+        .souls-earning {
+            background-color: #1a0000;
+            border: 2px solid #8B0000;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .souls-earning h3 {
+            color: #FF4444;
+            margin-bottom: 1rem;
+        }
+
+        .souls-earning p {
+            color: #FF9999;
+            margin-bottom: 1.5rem;
+        }
+
+        .earn-methods {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .earn-method {
+            background: linear-gradient(145deg, #262626, #1a0000);
+            border: 2px solid #8B0000;
+            padding: 1rem;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .earn-method:hover {
+            transform: translateY(-5px);
+            border-color: #FF0000;
+        }
+
+        .earn-method .method-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .earn-method .method-name {
+            color: #FF4444;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .earn-method .method-reward {
+            color: #00FF00;
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .earn-method .method-cooldown {
+            color: #FF9999;
+            font-size: 0.8rem;
+        }
+
+        .souls-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .souls-entry {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem;
+            border-bottom: 1px dashed #330000;
+        }
+
+        .souls-entry.positive {
+            color: #00FF00;
+        }
+
+        .souls-entry.negative {
+            color: #FF0000;
+        }
+
+        .souls-entry .date {
+            color: #FF9999;
+            font-size: 0.8rem;
+        }
+
+        /* IA Mystique */
+        .ia-presence {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #8B0000, #FF0000);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            cursor: pointer;
+            animation: mysticGlow 2s infinite;
+            z-index: 1000;
+            transition: 0.3s;
+        }
+
+        .ia-presence:hover {
+            transform: scale(1.2);
+        }
+
+        .ia-speech {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            background: #1a0000;
+            border: 3px solid #8B0000;
+            padding: 1rem;
+            max-width: 300px;
+            border-radius: 10px;
+            display: none;
+            animation: slideIn 0.3s;
+            z-index: 1000;
+        }
+
+        .ia-speech.active {
+            display: block;
+        }
+
+        .ia-speech::before {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: 20px;
+            border-width: 10px;
+            border-style: solid;
+            border-color: #8B0000 transparent transparent transparent;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .welcome-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            .inscription-buttons {
+                flex-direction: column;
+            }
+            .chat-container {
+                flex-direction: column;
+                height: auto;
+            }
+            .user-list {
+                width: 100%;
+            }
+            .modal-content {
+                margin: 1rem;
+                padding: 1.5rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .user-row {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            .earn-methods {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- IA Mystique Présence -->
+    <div class="ia-presence" onclick="toggleIASpeech()">🔮</div>
+    <div class="ia-speech" id="iaSpeech">
+        <div style="color:#FF9999; font-size:0.8rem;">L'Ombre Mystique</div>
+        <div id="iaMessage" style="color:#C9BEFF; margin-top:0.5rem;">Je suis l'esprit de l'antre... Pose-moi une question ou achète un service...</div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="logo">NIGHTMARE</div>
+        <div class="nav-links">
+            <a class="active" onclick="showPage('home')">ACCUEIL</a>
+            <a onclick="showPage('profile')">PROFIL</a>
+            <a onclick="showPage('chat')">CHAT</a>
+            <a onclick="showPage('services')">خدمات الموقع</a>
+            <a onclick="showPage('upload')">UPLOAD</a>
+            <a onclick="showPage('rules')">RÈGLES</a>
+            <!-- Lien INSCRIPTION - visible seulement avant connexion -->
+            <a id="inscriptionLink" onclick="showPage('inscription')">INSCRIPTION</a>
+            <!-- Lien ADMIN - visible seulement pour les propriétaires -->
+            <a id="adminLink" onclick="showPage('admin')" style="display: none; color: #FF4444; font-weight: bold;">👑 ADMIN</a>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+            <!-- Affichage des âmes (visible seulement connecté) -->
+            <div id="soulsDisplay" class="souls-display" style="display: none;">
+                <span class="souls-icon">🕷️</span>
+                <span class="souls-count" id="soulsCount">0</span>
+                <span>Âmes</span>
+            </div>
+            <div class="lang-selector">
+                <button onclick="setLanguage('fr')" class="active">FR</button>
+                <button onclick="setLanguage('en')">EN</button>
+                <button onclick="setLanguage('ar')">AR</button>
+            </div>
+            <!-- BOUTON DE SUPPRESSION - Visible seulement pour les propriétaires -->
+            <button class="delete-btn" id="deleteBtn" style="display: none;" onclick="showDeleteModal()" title="SUPPRIMER TOUTES LES DONNÉES">🗑️</button>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <span id="currentUserName"></span>
+                <button class="logout-btn" onclick="logout()">QUITTER</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages programmés -->
+    <div class="scheduled-messages" id="scheduledMessages"></div>
+
+    <!-- Annonce globale (pour les propriétaires) -->
+    <div id="globalAnnouncement" class="global-announcement" style="display: none;"></div>
+
+    <!-- MODAL DE SUPPRESSION TOTALE -->
+    <div class="delete-modal" id="deleteModal">
+        <div class="modal-content">
+            <h2>⚠️ ABÎME ÉTERNEL ⚠️</h2>
+            <p>Vous êtes sur le point de supprimer TOUTES les âmes, tous les messages, toutes les ombres. Cette action est IRRÉVERSIBLE.</p>
+            <p style="color: #FF4444; font-size: 1.5rem;">Code de confirmation :</p>
+            <div class="confirm-code" id="confirmCode">0000</div>
+            <input type="text" id="deleteCode" placeholder="ENTREZ LE CODE" maxlength="4">
+            <div class="modal-buttons">
+                <button class="modal-btn confirm" onclick="deleteAllData()">CONFIRMER</button>
+                <button class="modal-btn cancel" onclick="closeDeleteModal()">ANNULER</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE SERVICE AVEC IA -->
+    <div class="service-modal" id="serviceModal">
+        <div class="service-modal-content">
+            <h2 style="color:#FF4444;" id="serviceModalTitle">🔮 Rituel en cours...</h2>
+            <div class="ritual-animation" id="ritualAnimation">🕯️</div>
+            <div class="ai-response" id="aiResponse">
+                <div class="ai-thinking">L'ombre mystique invoque les esprits...</div>
+            </div>
+            <button class="btn" onclick="closeServiceModal()">FERMER</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Page Auth (connexion/inscription) -->
+        <div id="page-auth" class="page">
+            <h1>L'ANTRE DES ÂMES PERDUES</h1>
+            
+            <div class="welcome-bar">
+                <div class="welcome-text">
+                    <h2>Bienvenue dans l'Antre des Ombres</h2>
+                    <p>Rejoignez la communauté des âmes perdues... si vous l'osez</p>
+                </div>
+                <div class="welcome-buttons">
+                    <button class="welcome-btn signup" onclick="switchAuthTab('signup')">S'INSCRIRE</button>
+                    <button class="welcome-btn signin" onclick="switchAuthTab('signin')">SE CONNECTER</button>
+                </div>
+            </div>
+
+            <div class="auth-container">
+                <div class="auth-tabs">
+                    <div class="auth-tab active" onclick="switchAuthTab('signin')">DÉJÀ DES OMBRES</div>
+                    <div class="auth-tab" onclick="switchAuthTab('signup')">PREMIÈRE VISITE</div>
+                </div>
+
+                <!-- Sign In -->
+                <div id="signin-form" class="auth-form active">
+                    <form onsubmit="return handleSignin(event)">
+                        <div class="form-group">
+                            <label>EMAIL</label>
+                            <input type="email" id="signin-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>CODE SPÉCIAL</label>
+                            <input type="text" id="signin-code" required maxlength="8">
+                        </div>
+                        <button type="submit" class="btn">SE CONNECTER</button>
+                    </form>
+                    <div class="message error" id="signin-error"></div>
+                </div>
+
+                <!-- Sign Up -->
+                <div id="signup-form" class="auth-form">
+                    <form onsubmit="return handleSignup(event)">
+                        <div class="form-group">
+                            <label>NOM</label>
+                            <input type="text" id="signup-nom" required>
+                        </div>
+                        <div class="form-group">
+                            <label>EMAIL</label>
+                            <input type="email" id="signup-email" required oninput="validateEmailInput(this.value)">
+                            <div class="email-validator">
+                                <div class="validator-status">
+                                    <div class="validator-indicator" id="signup-validator-indicator"></div>
+                                    <span id="signup-validator-text">EN ATTENTE...</span>
+                                </div>
+                                <button type="button" class="validator-btn" onclick="checkEmailFormat(document.getElementById('signup-email').value)">VALIDER</button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>MOT DE PASSE (min 6)</label>
+                            <input type="password" id="signup-password" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn">S'INSCRIRE</button>
+                    </form>
+                    <div class="message error" id="signup-error"></div>
+                    <div class="message success" id="signup-success"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page INSCRIPTION (page d'accueil avant connexion) -->
+        <div id="page-inscription" class="page">
+            <h1>L'ANTRE DES ÂMES PERDUES</h1>
+            
+            <div class="inscription-container">
+                <h2>⚡ REJOINDRE LES OMBRES ⚡</h2>
+                <p>Vous vous apprêtez à pénétrer dans l'antre des ombres. Une fois inscrit, votre âme appartiendra à jamais à ce lieu maudit. Les ombres vous observeront jour et nuit. Aucun retour en arrière n'est possible.</p>
+                <p style="color: #FF4444; font-size: 1.3rem;">Êtes-vous prêt à sacrifier votre humanité ?</p>
+                
+                <div class="inscription-buttons">
+                    <button class="inscription-btn signup" onclick="showPage('auth'); switchAuthTab('signup')">S'INSCRIRE</button>
+                    <button class="inscription-btn signin" onclick="showPage('auth'); switchAuthTab('signin')">SE CONNECTER</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Accueil -->
+        <div id="page-home" class="page">
+            <h1>FIL DES ÂMES</h1>
+            <div class="feed" id="feed"></div>
+        </div>
+
+        <!-- Page Profil -->
+        <div id="page-profile" class="page">
+            <div id="profile-view"></div>
+        </div>
+
+        <!-- Page Chat -->
+        <div id="page-chat" class="page">
+            <h1>CHAT DES OMBRES</h1>
+            <div class="chat-container">
+                <div class="user-list" id="userList"></div>
+                <div class="chat-area" id="chatArea">
+                    <div class="chat-header" id="chatHeader">
+                        <span>Sélectionnez une ombre</span>
+                        <span id="surveillanceIndicator" class="surveillance-mode" style="display: none;">👁️ MODE SURVEILLANCE ACTIVÉ</span>
+                    </div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area" id="chatInputArea" style="display: none;">
+                        <input type="text" id="chatMessageInput" placeholder="Votre message...">
+                        <button onclick="sendMessage()">ENVOYER</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page Services (خدمات الموقع) avec IA -->
+        <div id="page-services" class="page">
+            <h1>⚡ خدمات الموقع ⚡</h1>
+            
+            <!-- Section gain d'âmes -->
+            <div class="souls-earning">
+                <h3>🕷️ GAGNER DES ÂMES 🕷️</h3>
+                <p>Les âmes sont la monnaie de l'antre. Gagnez-en pour débloquer des services mystiques !</p>
+                
+                <div class="earn-methods">
+                    <div class="earn-method" onclick="earnSouls('daily')">
+                        <div class="method-icon">📅</div>
+                        <div class="method-name">Connexion quotidienne</div>
+                        <div class="method-reward">+10 Âmes</div>
+                        <div class="method-cooldown">Toutes les 24h</div>
+                    </div>
+                    
+                    <div class="earn-method" onclick="earnSouls('post')">
+                        <div class="method-icon">📝</div>
+                        <div class="method-name">Publier un post</div>
+                        <div class="method-reward">+5 Âmes</div>
+                        <div class="method-cooldown">5 fois par jour</div>
+                    </div>
+                    
+                    <div class="earn-method" onclick="earnSouls('like')">
+                        <div class="method-icon">❤️</div>
+                        <div class="method-name">Recevoir un like</div>
+                        <div class="method-reward">+1 Âme</div>
+                        <div class="method-cooldown">Illimité</div>
+                    </div>
+                    
+                    <div class="earn-method" onclick="earnSouls('message')">
+                        <div class="method-icon">💬</div>
+                        <div class="method-name">Envoyer un message</div>
+                        <div class="method-reward">+2 Âmes</div>
+                        <div class="method-cooldown">10 fois par jour</div>
+                    </div>
+                    
+                    <div class="earn-method" onclick="earnSouls('upload')">
+                        <div class="method-icon">📁</div>
+                        <div class="method-name">Uploader un média</div>
+                        <div class="method-reward">+15 Âmes</div>
+                        <div class="method-cooldown">3 fois par jour</div>
+                    </div>
+                    
+                    <div class="earn-method" onclick="earnSouls('invite')">
+                        <div class="method-icon">👥</div>
+                        <div class="method-name">Inviter un ami</div>
+                        <div class="method-reward">+50 Âmes</div>
+                        <div class="method-cooldown">Une fois</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Historique des âmes -->
+            <div class="admin-section">
+                <h2>📜 HISTORIQUE DES ÂMES</h2>
+                <div id="soulsHistory" class="souls-history"></div>
+            </div>
+
+            <!-- Services disponibles avec IA -->
+            <div class="services-grid">
+                <!-- Service 1: Consultation des ombres -->
+                <div class="service-card">
+                    <div class="service-icon">🔮</div>
+                    <div class="service-title">Consultation des Ombres</div>
+                    <div class="service-description">
+                        Une consultation privée avec les ombres pour découvrir votre avenir dans l'antre.
+                    </div>
+                    <ul class="service-features">
+                        <li>Prédiction d'avenir</li>
+                        <li>Conseils des ombres</li>
+                        <li>Lecture des signes</li>
+                        <li>Révélation des secrets</li>
+                    </ul>
+                    <div class="service-price">
+                        <span class="soul-icon">🕷️</span>
+                        <span>50 Âmes</span>
+                    </div>
+                    <button class="service-request-btn" onclick="requestService('consultation')" id="service1Btn">ACHETER CE SERVICE</button>
+                </div>
+
+                <!-- Service 2: Protection contre les ombres -->
+                <div class="service-card">
+                    <div class="service-icon">🛡️</div>
+                    <div class="service-title">Protection Spirituelle</div>
+                    <div class="service-description">
+                        Un bouclier contre les esprits malveillants et les ombres errantes.
+                    </div>
+                    <ul class="service-features">
+                        <li>Bouclier mystique</li>
+                        <li>Protection nocturne</li>
+                        <li>Repousse les ombres</li>
+                        <li>Durée: 30 jours</li>
+                    </ul>
+                    <div class="service-price">
+                        <span class="soul-icon">🕷️</span>
+                        <span>100 Âmes</span>
+                    </div>
+                    <button class="service-request-btn" onclick="requestService('protection')" id="service2Btn">ACHETER CE SERVICE</button>
+                </div>
+
+                <!-- Service 3: Rituel d'invocation -->
+                <div class="service-card">
+                    <div class="service-icon">🕯️</div>
+                    <div class="service-title">Rituel d'Invocation</div>
+                    <div class="service-description">
+                        Invoquez une ombre protectrice pour vous guider dans vos choix.
+                    </div>
+                    <ul class="service-features">
+                        <li>Ombre gardienne</li>
+                        <li>Conseils quotidiens</li>
+                        <li>Présence rassurante</li>
+                        <li>Rituel personnalisé</li>
+                    </ul>
+                    <div class="service-price">
+                        <span class="soul-icon">🕷️</span>
+                        <span>200 Âmes</span>
+                    </div>
+                    <button class="service-request-btn" onclick="requestService('invocation')" id="service3Btn">ACHETER CE SERVICE</button>
+                </div>
+
+                <!-- Service 4: Purification des lieux -->
+                <div class="service-card">
+                    <div class="service-icon">✨</div>
+                    <div class="service-title">Purification des Lieux</div>
+                    <div class="service-description">
+                        Nettoyez votre espace des énergies négatives et des ombres indésirables.
+                    </div>
+                    <ul class="service-features">
+                        <li>Nettoyage énergétique</li>
+                        <li>Bannissement des ombres</li>
+                        <li>Harmonisation</li>
+                        <li>Protection durable</li>
+                    </ul>
+                    <div class="service-price">
+                        <span class="soul-icon">🕷️</span>
+                        <span>150 Âmes</span>
+                    </div>
+                    <button class="service-request-btn" onclick="requestService('purification')" id="service4Btn">ACHETER CE SERVICE</button>
+                </div>
+            </div>
+
+            <!-- Section des services achetés -->
+            <div class="admin-section">
+                <h2>📋 Mes Services Achetés</h2>
+                <div id="userServiceRequests" class="requests-list"></div>
+            </div>
+        </div>
+
+        <!-- Page Upload -->
+        <div id="page-upload" class="page">
+            <h1>UPLOADER</h1>
+            <div class="upload-container">
+                <div class="upload-area" id="uploadArea" onclick="triggerFileUpload()">
+                    <div class="upload-icon">⬆️</div>
+                    <div>CLIQUEZ POUR UPLOADER</div>
+                    <div>Images, Vidéos - MAX 50MB</div>
+                </div>
+                <input type="file" id="fileUpload" accept="image/*,video/*" style="display: none;" onchange="handleFileUpload(this)">
+            </div>
+        </div>
+
+        <!-- Page Règles -->
+        <div id="page-rules" class="page">
+            <h1>RÈGLES DE L'ANTRE</h1>
+            <div class="rules-container">
+                <div class="rule-item">
+                    <div class="rule-number">RÈGLE I</div>
+                    <div class="rule-title">LE SILENCE EST OBLIGATOIRE</div>
+                    <div class="rule-description">Aucun bruit entre minuit et 3h.</div>
+                    <div class="punishment">SANCTION : Chuchotements pendant 7 nuits.</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-number">RÈGLE II</div>
+                    <div class="rule-title">NE JAMAIS REGARDER DERRIÈRE SOI</div>
+                    <div class="rule-description">Si présence, ne te retourne pas.</div>
+                    <div class="punishment">SANCTION : Son visage dans tes rêves.</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-number">RÈGLE III</div>
+                    <div class="rule-title">LES MIROIRS SONT INTERDITS</div>
+                    <div class="rule-description">Tous les miroirs doivent être couverts après le coucher du soleil.</div>
+                    <div class="punishment">SANCTION : Ton reflet te remplacera pendant 24h.</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-number">RÈGLE IV</div>
+                    <div class="rule-title">LES PORTES DOIVENT RESTER FERMÉES</div>
+                    <div class="rule-description">Vérifie chaque porte trois fois avant de dormir.</div>
+                    <div class="punishment">SANCTION : Une porte s'ouvrira dans ton sommeil.</div>
+                </div>
+                <div class="rule-item">
+                    <div class="rule-number">RÈGLE V</div>
+                    <div class="rule-title">RÉPONDRE AUX APPELS</div>
+                    <div class="rule-description">Si quelqu'un appelle ton nom la nuit, ne réponds pas.</div>
+                    <div class="punishment">SANCTION : Tu entendras ce nom chaque nuit.</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PAGE ADMIN (visible seulement pour les propriétaires) -->
+        <div id="page-admin" class="page">
+            <h1>⚡ PANEL DU MAÎTRE DES OMBRES ⚡</h1>
+            
+            <!-- Dashboard -->
+            <div class="admin-dashboard">
+                <h2>STATISTIQUES DE L'ANTRE</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>ÂMES PRÉSENTES</h3>
+                        <div class="stat-number" id="statUsers">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>PUBLICATIONS</h3>
+                        <div class="stat-number" id="statPosts">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>MESSAGES</h3>
+                        <div class="stat-number" id="statMessages">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>MÉDIAS</h3>
+                        <div class="stat-number" id="statMedia">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Annonce globale -->
+            <div class="admin-section">
+                <h2>📢 ANNONCE GLOBALE</h2>
+                <div class="form-group">
+                    <textarea id="globalAnnouncementText" rows="3" placeholder="Écrivez votre message à toutes les âmes..." style="width:100%; padding:1rem; background:#262626; border:2px solid #8B0000; color:#C9BEFF;"></textarea>
+                </div>
+                <button class="btn" onclick="sendGlobalAnnouncement()">ENVOYER À TOUTES LES ÂMES</button>
+            </div>
+
+            <!-- Gestion des utilisateurs -->
+            <div class="admin-section">
+                <h2>👥 GESTION DES ÂMES</h2>
+                <div id="usersList"></div>
+            </div>
+
+            <!-- Surveillance des chats -->
+            <div class="admin-section">
+                <h2>👁️ SURVEILLANCE DES CHATS</h2>
+                <p style="color:#FF9999; margin-bottom:1rem;">Le maître peut voir tous les messages privés</p>
+                <div id="surveillanceList" style="max-height:400px; overflow-y:auto;"></div>
+            </div>
+
+            <!-- Gestion des services -->
+            <div class="admin-section">
+                <h2>🛡️ GESTION DES SERVICES (IA)</h2>
+                
+                <!-- Statistiques des services -->
+                <div class="service-stats">
+                    <div class="service-stat">
+                        <div class="service-stat-value" id="totalRequests">0</div>
+                        <div class="service-stat-label">Services achetés</div>
+                    </div>
+                </div>
+
+                <!-- Liste des services achetés -->
+                <h3 style="color:#FF4444; margin:1rem 0;">Services exécutés par l'IA</h3>
+                <div id="serviceRequestsList" class="requests-list"></div>
+            </div>
+
+            <!-- Logs d'activité -->
+            <div class="admin-section">
+                <h2>📜 LOGS DES OMBRES</h2>
+                <div id="activityLogs" style="max-height:300px; overflow-y:auto; background:#0a0a0a; padding:1rem;"></div>
+            </div>
+
+            <!-- Export des données -->
+            <div class="admin-section">
+                <h2>💾 EXPORT DES DONNÉES</h2>
+                <button class="btn" onclick="exportData()">EXPORTER TOUTES LES DONNÉES</button>
+                <button class="btn" style="margin-left:1rem;" onclick="importData()">IMPORTER DES DONNÉES</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>ENTRÉE INTERDITE AUX ÂMES SANS INVITATION</p>
+    </footer>
+
+    <script>
+        // Configuration EmailJS
+        const EMAILJS_CONFIG = {
+            PUBLIC_KEY: "Jr93TdCFENiLdSoTW",
+            SERVICE_ID: "service_c4r0ejl",
+            TEMPLATE_ID: "template_h4217se"
+        };
+
+        // ===== LISTE DES PROPRIÉTAIRES =====
+        const OWNERS = [
+            { email: "bron85183@gmail.com", code: "DARK190", nom: "MAÎTRE SUPRÊME" },
+            { email: "jankaw190ali@gmail.com", code: "HUB180", nom: "GARDIEN DES OMBRES" }
+        ];
+
+        // Données
+        let users = JSON.parse(localStorage.getItem('nightmare_users')) || [];
+        let posts = JSON.parse(localStorage.getItem('nightmare_posts')) || [];
+        let messages = JSON.parse(localStorage.getItem('nightmare_messages')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('nightmare_current_user')) || null;
+        let selectedChatUser = null;
+        let currentPostType = 'text';
+        let mediaItems = JSON.parse(localStorage.getItem('nightmare_media')) || [];
+        let activityLogs = JSON.parse(localStorage.getItem('nightmare_logs')) || [];
+        let purchasedServices = JSON.parse(localStorage.getItem('nightmare_services')) || [];
+        let soulsTransactions = JSON.parse(localStorage.getItem('nightmare_souls')) || [];
+        let lastEarnings = JSON.parse(localStorage.getItem('nightmare_earnings')) || {};
+
+        // Types de services disponibles
+        const services = {
+            consultation: {
+                name: "Consultation des Ombres",
+                price: 50,
+                icon: "🔮",
+                responses: [
+                    "Les ombres voient un grand danger dans votre avenir... mais aussi une grande opportunité.",
+                    "Une présence vous observe depuis longtemps. Elle attend le bon moment.",
+                    "Votre chemin est obscur, mais une lumière guide vos pas. Suivez-la.",
+                    "Les esprits vous disent de faire attention à vos proches. Quelque chose se prépare.",
+                    "Une âme perdue cherche à communiquer avec vous. Préparez-vous."
+                ],
+                effects: ["Prédiction donnée", "Avenir dévoilé", "Signes révélés"]
+            },
+            protection: {
+                name: "Protection Spirituelle",
+                price: 100,
+                icon: "🛡️",
+                responses: [
+                    "Un bouclier mystique vous enveloppe maintenant. Les ombres malveillantes ne peuvent plus vous approcher.",
+                    "Votre aura est renforcée. Vous êtes protégé pour 30 jours.",
+                    "Les esprits gardiens veillent sur vous. Vous êtes en sécurité.",
+                    "Une barrière invisible vous entoure. Les mauvaises énergies rebondissent.",
+                    "La protection est active. Vous pouvez dormir tranquille."
+                ],
+                effects: ["Protection active 30j", "Aura renforcée", "Bouclier mystique"]
+            },
+            invocation: {
+                name: "Rituel d'Invocation",
+                price: 200,
+                icon: "🕯️",
+                responses: [
+                    "Une ombre gardienne se matérialise devant vous. Elle vous protégera et vous guidera.",
+                    "L'esprit invoqué accepte de vous servir. Il répondra à vos questions.",
+                    "Le rituel est réussi. Une présence bienveillante vous accompagne désormais.",
+                    "Les ombres vous ont choisi. Vous avez désormais un guide spirituel.",
+                    "L'invocation est complète. Votre gardien est là, invisible mais présent."
+                ],
+                effects: ["Ombre gardienne", "Guide spirituel", "Conseils quotidiens"]
+            },
+            purification: {
+                name: "Purification des Lieux",
+                price: 150,
+                icon: "✨",
+                responses: [
+                    "Les énergies négatives quittent votre espace. L'air est plus pur.",
+                    "Les ombres indésirables ont été bannies. Votre lieu est maintenant sacré.",
+                    "La purification est terminée. Vous ressentez une paix profonde.",
+                    "Toutes les traces malveillantes ont disparu. L'harmonie est restaurée.",
+                    "Votre espace est protégé pour longtemps. Les mauvais esprits ne reviendront pas."
+                ],
+                effects: ["Énergies purifiées", "Ombres bannies", "Harmonie restaurée"]
+            }
+        };
+
+        // Messages programmés
+        const scheduledMessages = [
+            "Les ombres se rapprochent...",
+            "Quelqu'un vous observe derrière votre écran.",
+            "Le code que vous avez entré n'est pas le bon...",
+            "Une présence vient d'entrer dans la pièce.",
+            "Votre reflet vient de sourire.",
+            "L'écran a clignoté... étiez-vous attentif ?",
+            "Le silence devient assourdissant.",
+            "Trois coups ont été frappés à votre porte.",
+            "Votre nom a été murmuré.",
+            "Les ombres se souviennent de vous."
+        ];
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            if (currentUser) {
+                showMainApp();
+                showPage('home');
+            } else {
+                showPage('inscription');
+            }
+            startScheduledMessages();
+            updateDeleteButtonVisibility();
+            updateNavLinksVisibility();
+            addLog('SYSTEM', 'Site initialisé');
+        });
+
+        // Vérifier si un utilisateur est propriétaire
+        function isOwner(user) {
+            if (!user) return false;
+            return OWNERS.some(owner => owner.email === user.email && owner.code === user.code);
+        }
+
+        // Obtenir le nom du propriétaire
+        function getOwnerName(user) {
+            const owner = OWNERS.find(o => o.email === user.email && o.code === user.code);
+            return owner ? owner.nom : user.nom;
+        }
+
+        // Ajouter un log
+        function addLog(action, details) {
+            const log = {
+                timestamp: new Date().toISOString(),
+                action: action,
+                details: details,
+                user: currentUser ? currentUser.email : 'Anonyme'
+            };
+            activityLogs.unshift(log);
+            if (activityLogs.length > 100) activityLogs.pop();
+            localStorage.setItem('nightmare_logs', JSON.stringify(activityLogs));
+        }
+
+        // Mettre à jour la visibilité des liens
+        function updateNavLinksVisibility() {
+            const inscriptionLink = document.getElementById('inscriptionLink');
+            const adminLink = document.getElementById('adminLink');
+            
+            if (currentUser) {
+                inscriptionLink.style.display = 'none';
+                if (isOwner(currentUser)) {
+                    adminLink.style.display = 'inline-block';
+                } else {
+                    adminLink.style.display = 'none';
+                }
+            } else {
+                inscriptionLink.style.display = 'inline-block';
+                adminLink.style.display = 'none';
+            }
+        }
+
+        // Mettre à jour la visibilité du bouton de suppression
+        function updateDeleteButtonVisibility() {
+            const deleteBtn = document.getElementById('deleteBtn');
+            if (isOwner(currentUser)) {
+                deleteBtn.style.display = 'inline-block';
+            } else {
+                deleteBtn.style.display = 'none';
+            }
+        }
+
+        // Mettre à jour l'affichage des âmes
+        function updateSoulsDisplay() {
+            const soulsDisplay = document.getElementById('soulsDisplay');
+            const soulsCount = document.getElementById('soulsCount');
+            
+            if (currentUser) {
+                soulsDisplay.style.display = 'flex';
+                soulsCount.textContent = currentUser.souls || 0;
+            } else {
+                soulsDisplay.style.display = 'none';
+            }
+        }
+
+        // Ajouter des âmes à l'utilisateur
+        function addSouls(amount, reason) {
+            if (!currentUser) return false;
+            
+            currentUser.souls = (currentUser.souls || 0) + amount;
+            
+            const transaction = {
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                amount: amount,
+                reason: reason,
+                timestamp: new Date().toISOString()
+            };
+            
+            soulsTransactions.push(transaction);
+            
+            localStorage.setItem('nightmare_users', JSON.stringify(users));
+            localStorage.setItem('nightmare_souls', JSON.stringify(soulsTransactions));
+            
+            updateSoulsDisplay();
+            addLog('SOULS', `${currentUser.email} a gagné ${amount} âmes (${reason})`);
+            
+            return true;
+        }
+
+        // Retirer des âmes
+        function removeSouls(amount, reason) {
+            if (!currentUser) return false;
+            if ((currentUser.souls || 0) < amount) return false;
+            
+            currentUser.souls = (currentUser.souls || 0) - amount;
+            
+            const transaction = {
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                amount: -amount,
+                reason: reason,
+                timestamp: new Date().toISOString()
+            };
+            
+            soulsTransactions.push(transaction);
+            
+            localStorage.setItem('nightmare_users', JSON.stringify(users));
+            localStorage.setItem('nightmare_souls', JSON.stringify(soulsTransactions));
+            
+            updateSoulsDisplay();
+            addLog('SOULS', `${currentUser.email} a dépensé ${amount} âmes (${reason})`);
+            
+            return true;
+        }
+
+        // Gagner des âmes
+        function earnSouls(method) {
+            if (!currentUser) {
+                alert('Connectez-vous pour gagner des âmes !');
+                return;
+            }
+
+            const now = Date.now();
+            const oneDay = 24 * 60 * 60 * 1000;
+            const earnings = lastEarnings[currentUser.id] || {};
+
+            switch(method) {
+                case 'daily':
+                    if (earnings.daily && (now - earnings.daily < oneDay)) {
+                        alert('Vous avez déjà récupéré vos âmes quotidiennes ! Revenez demain.');
+                        return;
+                    }
+                    if (addSouls(10, 'Connexion quotidienne')) {
+                        earnings.daily = now;
+                        alert('+10 Âmes gagnées ! Revenez demain pour plus.');
+                    }
+                    break;
+
+                case 'post':
+                    if ((earnings.postCount || 0) >= 5) {
+                        alert('Limite de 5 posts par jour atteinte !');
+                        return;
+                    }
+                    if (addSouls(5, 'Publication de post')) {
+                        earnings.postCount = (earnings.postCount || 0) + 1;
+                        alert('+5 Âmes pour votre publication !');
+                    }
+                    break;
+
+                case 'like':
+                    // Cette méthode sera appelée quand quelqu'un like son post
+                    if (addSouls(1, 'Like reçu')) {
+                        alert('+1 Âme pour un like !');
+                    }
+                    break;
+
+                case 'message':
+                    if ((earnings.messageCount || 0) >= 10) {
+                        alert('Limite de 10 messages par jour atteinte !');
+                        return;
+                    }
+                    if (addSouls(2, 'Message envoyé')) {
+                        earnings.messageCount = (earnings.messageCount || 0) + 1;
+                        alert('+2 Âmes pour votre message !');
+                    }
+                    break;
+
+                case 'upload':
+                    if ((earnings.uploadCount || 0) >= 3) {
+                        alert('Limite de 3 uploads par jour atteinte !');
+                        return;
+                    }
+                    if (addSouls(15, 'Média uploadé')) {
+                        earnings.uploadCount = (earnings.uploadCount || 0) + 1;
+                        alert('+15 Âmes pour votre upload !');
+                    }
+                    break;
+
+                case 'invite':
+                    if (earnings.invite) {
+                        alert('Vous avez déjà invité quelqu\'un !');
+                        return;
+                    }
+                    if (addSouls(50, 'Invitation d\'ami')) {
+                        earnings.invite = true;
+                        alert('+50 Âmes pour votre invitation ! Partagez le lien.');
+                    }
+                    break;
+            }
+
+            lastEarnings[currentUser.id] = earnings;
+            localStorage.setItem('nightmare_earnings', JSON.stringify(lastEarnings));
+            loadSoulsHistory();
+        }
+
+        // Charger l'historique des âmes
+        function loadSoulsHistory() {
+            const historyDiv = document.getElementById('soulsHistory');
+            if (!historyDiv || !currentUser) return;
+
+            const userTransactions = soulsTransactions
+                .filter(t => t.userId === currentUser.id)
+                .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+                .slice(0, 20);
+
+            if (userTransactions.length === 0) {
+                historyDiv.innerHTML = '<p style="color:#FF9999;">Aucune transaction d\'âmes</p>';
+                return;
+            }
+
+            historyDiv.innerHTML = userTransactions.map(t => `
+                <div class="souls-entry ${t.amount > 0 ? 'positive' : 'negative'}">
+                    <span>
+                        <span class="date">${new Date(t.timestamp).toLocaleString()}</span>
+                        <span>${t.reason}</span>
+                    </span>
+                    <span>${t.amount > 0 ? '+' : ''}${t.amount} 🕷️</span>
+                </div>
+            `).join('');
+        }
+
+        // ===== FONCTIONS DES SERVICES AVEC IA =====
+
+        // Afficher le modal de service
+        function showServiceModal(title, responses) {
+            const modal = document.getElementById('serviceModal');
+            const titleEl = document.getElementById('serviceModalTitle');
+            const responseEl = document.getElementById('aiResponse');
+            const animationEl = document.getElementById('ritualAnimation');
+            
+            titleEl.textContent = title;
+            modal.style.display = 'flex';
+            
+            // Animation du rituel
+            const icons = ['🕯️', '🔮', '🕷️', '👁️', '✨'];
+            let step = 0;
+            const interval = setInterval(() => {
+                animationEl.textContent = icons[step % icons.length];
+                step++;
+            }, 200);
+            
+            // Réponse de l'IA après 3 secondes
+            setTimeout(() => {
+                clearInterval(interval);
+                animationEl.textContent = '✨';
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                responseEl.innerHTML = `<div style="color:#C9BEFF;">${randomResponse}</div>`;
+                
+                // L'IA parle
+                document.getElementById('iaMessage').textContent = randomResponse;
+                document.getElementById('iaSpeech').classList.add('active');
+                setTimeout(() => {
+                    document.getElementById('iaSpeech').classList.remove('active');
+                }, 5000);
+            }, 3000);
+        }
+
+        // Fermer le modal de service
+        function closeServiceModal() {
+            document.getElementById('serviceModal').style.display = 'none';
+            document.getElementById('aiResponse').innerHTML = '<div class="ai-thinking">L\'ombre mystique invoque les esprits...</div>';
+        }
+
+        // Basculer le speech de l'IA
+        function toggleIASpeech() {
+            const speech = document.getElementById('iaSpeech');
+            speech.classList.toggle('active');
+            if (speech.classList.contains('active')) {
+                const messages = [
+                    "Les ombres te regardent...",
+                    "Achète un service, je te révélerai des secrets.",
+                    "Ton âme brille faiblement... Gagne plus d'âmes.",
+                    "Je sens une présence derrière toi.",
+                    "Le rituel t'attend..."
+                ];
+                document.getElementById('iaMessage').textContent = messages[Math.floor(Math.random() * messages.length)];
+            }
+        }
+
+        // Acheter un service
+        function requestService(serviceType) {
+            if (!currentUser) {
+                alert('❌ Vous devez être connecté pour acheter un service');
+                return;
+            }
+
+            const service = services[serviceType];
+            
+            // Vérifier si l'utilisateur a assez d'âmes
+            if ((currentUser.souls || 0) < service.price) {
+                alert(`❌ Vous n'avez pas assez d'âmes ! Il vous faut ${service.price} âmes.`);
+                return;
+            }
+
+            // Retirer les âmes
+            if (!removeSouls(service.price, `Achat du service: ${service.name}`)) {
+                return;
+            }
+
+            // Enregistrer l'achat
+            const purchase = {
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                userEmail: currentUser.email,
+                serviceType: serviceType,
+                serviceName: service.name,
+                price: service.price,
+                status: 'completed',
+                timestamp: new Date().toISOString(),
+                response: service.responses[Math.floor(Math.random() * service.responses.length)]
+            };
+
+            purchasedServices.push(purchase);
+            localStorage.setItem('nightmare_services', JSON.stringify(purchasedServices));
+
+            // Afficher le rituel
+            showServiceModal(`🔮 Rituel de ${service.name}`, service.responses);
+            
+            addLog('SERVICE_PURCHASE', `${currentUser.email} a acheté ${service.name} (${service.price} âmes)`);
+            
+            // Recharger la liste des services achetés
+            loadUserServiceRequests();
+            if (isOwner(currentUser)) {
+                loadAllServiceRequests();
+            }
+        }
+
+        // Charger les services achetés par l'utilisateur
+        function loadUserServiceRequests() {
+            const container = document.getElementById('userServiceRequests');
+            if (!container) return;
+
+            const userServices = purchasedServices.filter(r => r.userId === currentUser?.id);
+            
+            if (userServices.length === 0) {
+                container.innerHTML = '<p style="color:#FF9999;">Aucun service acheté</p>';
+                return;
+            }
+
+            container.innerHTML = userServices.map(req => `
+                <div class="request-item">
+                    <div class="request-header">
+                        <span class="request-service">${req.serviceName}</span>
+                        <span class="request-status completed">ACHETÉ</span>
+                    </div>
+                    <div class="request-message">${req.response || 'Rituel complété'}</div>
+                    <div style="color:#C9BEFF; opacity:0.5;">${new Date(req.timestamp).toLocaleString()}</div>
+                </div>
+            `).join('');
+        }
+
+        // Charger tous les services achetés (pour admin)
+        function loadAllServiceRequests() {
+            const container = document.getElementById('serviceRequestsList');
+            if (!container) return;
+
+            const totalRequests = document.getElementById('totalRequests');
+            if (totalRequests) totalRequests.textContent = purchasedServices.length;
+
+            if (purchasedServices.length === 0) {
+                container.innerHTML = '<p style="color:#FF9999;">Aucun service acheté</p>';
+                return;
+            }
+
+            container.innerHTML = purchasedServices.map(req => {
+                const user = users.find(u => u.id === req.userId) || { nom: 'Inconnu' };
+                return `
+                    <div class="request-item">
+                        <div class="request-header">
+                            <span>
+                                <span class="request-service">${req.serviceName}</span>
+                                <span style="color:#FF9999; margin-left:0.5rem;">- ${user.nom}</span>
+                            </span>
+                            <span class="request-status completed">ACHETÉ</span>
+                        </div>
+                        <div class="request-message">${req.response || 'Rituel complété'}</div>
+                        <div style="color:#C9BEFF; opacity:0.5; margin-bottom:0.5rem;">
+                            ${new Date(req.timestamp).toLocaleString()}
+                        </div>
+                        <button class="admin-btn" onclick="viewUserData('${req.userId}')">👁️ Voir l'utilisateur</button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ===== FONCTIONS ADMIN =====
+
+        // Charger le dashboard admin
+        function loadAdminDashboard() {
+            document.getElementById('statUsers').textContent = users.length;
+            document.getElementById('statPosts').textContent = posts.length;
+            document.getElementById('statMessages').textContent = messages.length;
+            document.getElementById('statMedia').textContent = mediaItems.length;
+
+            // Liste des utilisateurs
+            const usersList = document.getElementById('usersList');
+            usersList.innerHTML = '';
+            
+            users.forEach(user => {
+                const isUserOwner = isOwner(user);
+                const userDiv = document.createElement('div');
+                userDiv.className = 'user-row';
+                userDiv.innerHTML = `
+                    <div class="user-info">
+                        <span class="user-email">${user.email}</span>
+                        <span class="user-code">Code: ${user.code}</span>
+                        <span class="user-role">${isUserOwner ? '👑 MAÎTRE' : '👤 OMBRE'}</span>
+                        <span class="user-role" style="color:#00FF00;">🕷️ ${user.souls || 0} Âmes</span>
+                    </div>
+                    <div>
+                        <button class="admin-btn" onclick="viewUserData('${user.id}')">VOIR DONNÉES</button>
+                        ${!isUserOwner ? 
+                            `<button class="admin-btn" onclick="addSoulsToUser('${user.id}')">➕ ÂMES</button>
+                             <button class="admin-btn danger" onclick="banUser('${user.id}')">BANNIR</button>
+                             <button class="admin-btn" onclick="resetUserCode('${user.id}')">RÉINITIALISER CODE</button>` : 
+                            '<span style="color:#FF4444;">PROTÉGÉ</span>'}
+                    </div>
+                `;
+                usersList.appendChild(userDiv);
+            });
+
+            // Surveillance des chats
+            loadSurveillanceData();
+
+            // Gestion des services
+            loadAllServiceRequests();
+
+            // Logs d'activité
+            const logsDiv = document.getElementById('activityLogs');
+            logsDiv.innerHTML = '';
+            activityLogs.slice(0, 20).forEach(log => {
+                const logEntry = document.createElement('div');
+                logEntry.className = 'log-entry';
+                const date = new Date(log.timestamp).toLocaleString();
+                logEntry.innerHTML = `
+                    <span class="log-time">${date}</span>
+                    <span style="color:#FF9999;">[${log.action}]</span>
+                    <span>${log.details}</span>
+                    <span style="color:#C9BEFF; opacity:0.5;"> - ${log.user}</span>
+                `;
+                logsDiv.appendChild(logEntry);
+            });
+        }
+
+        // Ajouter des âmes à un utilisateur (admin)
+        function addSoulsToUser(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            const amount = prompt(`Combien d'âmes ajouter à ${user.nom} ?`, "100");
+            if (amount && !isNaN(amount) && parseInt(amount) > 0) {
+                user.souls = (user.souls || 0) + parseInt(amount);
+                localStorage.setItem('nightmare_users', JSON.stringify(users));
+                
+                const transaction = {
+                    id: Date.now() + Math.random(),
+                    userId: user.id,
+                    amount: parseInt(amount),
+                    reason: "Ajouté par l'administrateur",
+                    timestamp: new Date().toISOString()
+                };
+                soulsTransactions.push(transaction);
+                localStorage.setItem('nightmare_souls', JSON.stringify(soulsTransactions));
+                
+                addLog('ADMIN_SOULS', `Admin a ajouté ${amount} âmes à ${user.email}`);
+                alert(`${amount} âmes ajoutées à ${user.nom}`);
+                loadAdminDashboard();
+            }
+        }
+
+        // Voir les données privées d'un utilisateur
+        function viewUserData(userId) {
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+            
+            const userPosts = posts.filter(p => p.userId === userId);
+            const userMessages = messages.filter(m => m.from === userId || m.to === userId);
+            const userMedia = mediaItems.filter(m => m.userId === userId);
+            const userServices = purchasedServices.filter(r => r.userId === userId);
+            const userSouls = soulsTransactions.filter(t => t.userId === userId);
+            
+            const dataWindow = window.open('', '_blank', 'width=800,height=600');
+            dataWindow.document.write(`
+                <html>
+                <head>
+                    <title>Données de ${user.nom}</title>
+                    <style>
+                        body { background: #1a0000; color: #C9BEFF; font-family: monospace; padding: 2rem; }
+                        h1 { color: #FF4444; }
+                        h2 { color: #FF9999; border-bottom: 2px solid #8B0000; padding-bottom: 0.5rem; }
+                        .section { border: 2px solid #8B0000; padding: 1rem; margin: 1rem 0; background: #0a0000; }
+                        .data-item { padding: 0.5rem; border-bottom: 1px dashed #330000; }
+                        .label { color: #FF9999; }
+                        .value { color: #C9BEFF; }
+                        .souls-total { color: #00FF00; font-size: 1.5rem; }
+                        .service-status { 
+                            display: inline-block; 
+                            padding: 0.2rem 0.5rem; 
+                            border-radius: 3px;
+                            font-size: 0.8rem;
+                        }
+                        .status-completed { background: #00FF00; color: #000; }
+                    </style>
+                </head>
+                <body>
+                    <h1>👁️ DONNÉES DE ${user.nom}</h1>
+                    
+                    <div class="section">
+                        <h2>Informations personnelles</h2>
+                        <div class="data-item"><span class="label">Email:</span> <span class="value">${user.email}</span></div>
+                        <div class="data-item"><span class="label">Code:</span> <span class="value">${user.code}</span></div>
+                        <div class="data-item"><span class="label">Fonction:</span> <span class="value">${user.function.titre}</span></div>
+                        <div class="data-item"><span class="label">Description:</span> <span class="value">${user.function.description}</span></div>
+                        <div class="data-item"><span class="label">Âmes:</span> <span class="souls-total">${user.souls || 0} 🕷️</span></div>
+                    </div>
+
+                    <div class="section">
+                        <h2>Publications (${userPosts.length})</h2>
+                        ${userPosts.map(p => `
+                            <div class="data-item">
+                                <div><span class="label">Date:</span> <span class="value">${new Date(p.timestamp).toLocaleString()}</span></div>
+                                <div><span class="label">Contenu:</span> <span class="value">${p.content || '[Média]'}</span></div>
+                                <div><span class="label">Likes:</span> <span class="value">${p.likes ? p.likes.length : 0}</span></div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="section">
+                        <h2>Messages (${userMessages.length})</h2>
+                        ${userMessages.map(m => {
+                            const otherUser = users.find(u => u.id === (m.from === userId ? m.to : m.from));
+                            return `
+                                <div class="data-item">
+                                    <div><span class="label">Date:</span> <span class="value">${new Date(m.timestamp).toLocaleString()}</span></div>
+                                    <div><span class="label">Direction:</span> <span class="value">${m.from === userId ? '→' : '←'} ${otherUser ? otherUser.nom : 'Inconnu'}</span></div>
+                                    <div><span class="label">Message:</span> <span class="value">${m.text}</span></div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <div class="section">
+                        <h2>Médias (${userMedia.length})</h2>
+                        ${userMedia.map(m => `
+                            <div class="data-item">
+                                <div><span class="label">Nom:</span> <span class="value">${m.name}</span></div>
+                                <div><span class="label">Type:</span> <span class="value">${m.type}</span></div>
+                                <div><span class="label">Date:</span> <span class="value">${new Date(m.timestamp).toLocaleString()}</span></div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="section">
+                        <h2>Transactions d'Âmes (${userSouls.length})</h2>
+                        ${userSouls.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)).map(t => `
+                            <div class="data-item">
+                                <div><span class="label">Date:</span> <span class="value">${new Date(t.timestamp).toLocaleString()}</span></div>
+                                <div><span class="label">Montant:</span> <span class="value" style="color:${t.amount > 0 ? '#00FF00' : '#FF0000'};">${t.amount > 0 ? '+' : ''}${t.amount} 🕷️</span></div>
+                                <div><span class="label">Raison:</span> <span class="value">${t.reason}</span></div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <div class="section">
+                        <h2>Services Achetés (${userServices.length})</h2>
+                        ${userServices.map(s => `
+                            <div class="data-item">
+                                <div><span class="label">Service:</span> <span class="value">${s.serviceName}</span></div>
+                                <div><span class="label">Prix:</span> <span class="value">${s.price} 🕷️</span></div>
+                                <div><span class="label">Réponse:</span> <span class="value">${s.response}</span></div>
+                                <div><span class="label">Date:</span> <span class="value">${new Date(s.timestamp).toLocaleString()}</span></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </body>
+                </html>
+            `);
+            
+            addLog('VIEW_DATA', `Consultation des données de ${user.email}`);
+        }
+
+        // Charger les données de surveillance des chats
+        function loadSurveillanceData() {
+            const surveillanceDiv = document.getElementById('surveillanceList');
+            if (!surveillanceDiv) return;
+            
+            surveillanceDiv.innerHTML = '';
+            
+            // Regrouper les messages par paire d'utilisateurs
+            const conversations = {};
+            messages.forEach(msg => {
+                const user1 = users.find(u => u.id === msg.from);
+                const user2 = users.find(u => u.id === msg.to);
+                if (!user1 || !user2) return;
+                
+                const key = [msg.from, msg.to].sort().join('-');
+                if (!conversations[key]) {
+                    conversations[key] = {
+                        user1: user1,
+                        user2: user2,
+                        messages: []
+                    };
+                }
+                conversations[key].messages.push(msg);
+            });
+            
+            // Afficher chaque conversation
+            Object.values(conversations).forEach(conv => {
+                const convDiv = document.createElement('div');
+                convDiv.style.marginBottom = '2rem';
+                convDiv.style.padding = '1rem';
+                convDiv.style.border = '2px solid #8B0000';
+                convDiv.style.background = '#1a0000';
+                
+                convDiv.innerHTML = `
+                    <h3 style="color:#FF4444; margin-bottom:1rem;">
+                        👁️ ${conv.user1.nom} ↔ ${conv.user2.nom}
+                    </h3>
+                    <div style="max-height:200px; overflow-y:auto;">
+                        ${conv.messages.sort((a,b) => a.timestamp - b.timestamp).map(msg => `
+                            <div style="padding:0.5rem; border-bottom:1px dashed #330000;">
+                                <span style="color:#FF9999;">${new Date(msg.timestamp).toLocaleString()}</span><br>
+                                <span style="color:${msg.from === conv.user1.id ? '#C9BEFF' : '#FF9999'}">
+                                    ${msg.from === conv.user1.id ? conv.user1.nom : conv.user2.nom}: 
+                                </span>
+                                <span>${msg.text}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                surveillanceDiv.appendChild(convDiv);
+            });
+        }
+
+        // Bannir un utilisateur
+        function banUser(userId) {
+            if (confirm('⚠️ Voulez-vous vraiment bannir cette âme ?')) {
+                const user = users.find(u => u.id === userId);
+                if (isOwner(user)) {
+                    alert('❌ Impossible de bannir un maître !');
+                    return;
+                }
+                users = users.filter(u => u.id !== userId);
+                posts = posts.filter(p => p.userId !== userId);
+                messages = messages.filter(m => m.from !== userId && m.to !== userId);
+                mediaItems = mediaItems.filter(m => m.userId !== userId);
+                
+                localStorage.setItem('nightmare_users', JSON.stringify(users));
+                localStorage.setItem('nightmare_posts', JSON.stringify(posts));
+                localStorage.setItem('nightmare_messages', JSON.stringify(messages));
+                localStorage.setItem('nightmare_media', JSON.stringify(mediaItems));
+                
+                addLog('BAN', `Utilisateur ${user.email} banni`);
+                alert('ÂME BANNIE DANS L\'ABÎME !');
+                loadAdminDashboard();
+            }
+        }
+
+        // Réinitialiser le code d'un utilisateur
+        function resetUserCode(userId) {
+            const user = users.find(u => u.id === userId);
+            if (isOwner(user)) {
+                alert('❌ Impossible de modifier le code d\'un maître !');
+                return;
+            }
+            const newCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            user.code = newCode;
+            localStorage.setItem('nightmare_users', JSON.stringify(users));
+            addLog('RESET_CODE', `Code réinitialisé pour ${user.email}`);
+            alert(`Nouveau code pour ${user.email} : ${newCode}`);
+            loadAdminDashboard();
+        }
+
+        // Envoyer une annonce globale
+        function sendGlobalAnnouncement() {
+            const text = document.getElementById('globalAnnouncementText').value;
+            if (!text) return;
+            
+            const announcementDiv = document.getElementById('globalAnnouncement');
+            announcementDiv.innerHTML = `<p>📢 ANNONCE DU MAÎTRE : ${text}</p>`;
+            announcementDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                announcementDiv.style.display = 'none';
+            }, 10000);
+            
+            addLog('ANNOUNCE', `Annonce globale envoyée`);
+            document.getElementById('globalAnnouncementText').value = '';
+        }
+
+        // Exporter les données
+        function exportData() {
+            const data = {
+                users: users,
+                posts: posts,
+                messages: messages,
+                media: mediaItems,
+                logs: activityLogs,
+                services: purchasedServices,
+                souls: soulsTransactions,
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nightmare_backup_${Date.now()}.json`;
+            a.click();
+            
+            addLog('EXPORT', 'Données exportées');
+        }
+
+        // Importer des données
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (confirm('⚠️ Remplacer toutes les données actuelles ?')) {
+                            users = data.users || [];
+                            posts = data.posts || [];
+                            messages = data.messages || [];
+                            mediaItems = data.media || [];
+                            activityLogs = data.logs || [];
+                            purchasedServices = data.services || [];
+                            soulsTransactions = data.souls || [];
+                            
+                            localStorage.setItem('nightmare_users', JSON.stringify(users));
+                            localStorage.setItem('nightmare_posts', JSON.stringify(posts));
+                            localStorage.setItem('nightmare_messages', JSON.stringify(messages));
+                            localStorage.setItem('nightmare_media', JSON.stringify(mediaItems));
+                            localStorage.setItem('nightmare_logs', JSON.stringify(activityLogs));
+                            localStorage.setItem('nightmare_services', JSON.stringify(purchasedServices));
+                            localStorage.setItem('nightmare_souls', JSON.stringify(soulsTransactions));
+                            
+                            addLog('IMPORT', 'Données importées');
+                            alert('Données restaurées !');
+                            location.reload();
+                        }
+                    } catch (error) {
+                        alert('Fichier invalide');
+                    }
+                };
+                reader.readAsText(file);
+            };
+            input.click();
+        }
+
+        // ===== FONCTIONS EXISTANTES =====
+        function showDeleteModal() {
+            const code = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('confirmCode').textContent = code;
+            document.getElementById('deleteModal').style.display = 'flex';
+            window.deleteCode = code;
+            
+            document.body.style.animation = 'shake 0.5s';
+            setTimeout(() => {
+                document.body.style.animation = '';
+            }, 500);
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            document.getElementById('deleteCode').value = '';
+        }
+
+        function deleteAllData() {
+            const inputCode = document.getElementById('deleteCode').value;
+            
+            if (parseInt(inputCode) !== window.deleteCode) {
+                alert('❌ CODE INCORRECT - LES OMBRES REFUSENT LA SUPPRESSION');
+                return;
+            }
+            
+            localStorage.clear();
+            users = [];
+            posts = [];
+            messages = [];
+            mediaItems = [];
+            activityLogs = [];
+            purchasedServices = [];
+            soulsTransactions = [];
+            currentUser = null;
+            
+            closeDeleteModal();
+            alert('💀 TOUTES LES ÂMES ONT ÉTÉ PRÉCIPITÉES DANS L\'ABÎME 💀');
+            window.location.reload();
+        }
+
+        function startScheduledMessages() {
+            setInterval(() => {
+                const randomMsg = scheduledMessages[Math.floor(Math.random() * scheduledMessages.length)];
+                showScheduledMessage(randomMsg);
+            }, getRandomInterval(60000, 300000));
+        }
+
+        function getRandomInterval(min, max) {
+            return Math.floor(Math.random() * (max - min + 1) + min);
+        }
+
+        function showScheduledMessage(text) {
+            const container = document.getElementById('scheduledMessages');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'scheduled-message';
+            
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            
+            msgDiv.innerHTML = `
+                <div style="font-size:0.7rem; opacity:0.5;">🕐 ${timeString}</div>
+                <div>${text}</div>
+            `;
+            
+            container.appendChild(msgDiv);
+            
+            setTimeout(() => {
+                msgDiv.remove();
+            }, 10000);
+        }
+
+        function setLanguage(lang) {
+            document.querySelectorAll('.lang-selector button').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.lang-selector button[onclick="setLanguage('${lang}')"]`).classList.add('active');
+        }
+
+        function showPage(pageName) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageName}`).classList.add('active');
+            document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+            
+            const links = document.querySelectorAll('.nav-links a');
+            for (let link of links) {
+                if (link.getAttribute('onclick') && link.getAttribute('onclick').includes(`'${pageName}'`)) {
+                    link.classList.add('active');
+                    break;
+                }
+            }
+
+            if (pageName === 'home' && currentUser) loadFeed();
+            if (pageName === 'profile' && currentUser) {
+                loadProfile(currentUser.id);
+                loadSoulsHistory();
+            }
+            if (pageName === 'chat' && currentUser) loadChat();
+            if (pageName === 'services' && currentUser) {
+                loadUserServiceRequests();
+                loadSoulsHistory();
+                updateSoulsDisplay();
+            }
+            if (pageName === 'upload' && currentUser) loadMedia();
+            if (pageName === 'admin' && isOwner(currentUser)) {
+                loadAdminDashboard();
+                addLog('ADMIN', 'Accès au panneau d\'administration');
+            }
+        }
+
+        function switchAuthTab(tab) {
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
+            
+            if (tab === 'signin') {
+                document.querySelector('.auth-tab').classList.add('active');
+                document.getElementById('signin-form').classList.add('active');
+            } else {
+                document.querySelectorAll('.auth-tab')[1].classList.add('active');
+                document.getElementById('signup-form').classList.add('active');
+            }
+        }
+
+        function validateEmailFormat(email) {
+            return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        }
+
+        function checkEmailFormat(email) {
+            const isValid = validateEmailFormat(email);
+            const indicator = document.getElementById('signup-validator-indicator');
+            const text = document.getElementById('signup-validator-text');
+            
+            if (email === '') {
+                indicator.className = 'validator-indicator';
+                text.textContent = 'EN ATTENTE...';
+                return false;
+            }
+            
+            if (isValid) {
+                indicator.className = 'validator-indicator valid';
+                text.textContent = '✓ VALIDE';
+            } else {
+                indicator.className = 'validator-indicator';
+                text.textContent = '✗ INVALIDE';
+            }
+            return isValid;
+        }
+
+        function validateEmailInput(email) {
+            checkEmailFormat(email);
+        }
+
+        function generateCode() {
+            return Math.random().toString(36).substring(2, 10).toUpperCase();
+        }
+
+        function emailExists(email) {
+            return users.some(u => u.email === email);
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const nom = document.getElementById('signup-nom').value;
+            const email = document.getElementById('signup-email').value;
+            const pwd = document.getElementById('signup-password').value;
+            const error = document.getElementById('signup-error');
+            const success = document.getElementById('signup-success');
+            
+            error.style.display = 'none';
+            success.style.display = 'none';
+
+            if (!validateEmailFormat(email)) {
+                error.textContent = 'EMAIL INVALIDE';
+                error.style.display = 'block';
+                return false;
+            }
+            if (emailExists(email)) {
+                error.textContent = 'EMAIL DÉJÀ PRIS';
+                error.style.display = 'block';
+                return false;
+            }
+            if (pwd.length < 6) {
+                error.textContent = 'MDP TROP COURT';
+                error.style.display = 'block';
+                return false;
+            }
+
+            const code = generateCode();
+            const functions = [
+                { titre: "VEILLEUR NOCTURNE", description: "Vous surveillez les ombres" },
+                { titre: "ARCHIVISTE DES ÂMES", description: "Vous gardez la mémoire" },
+                { titre: "GARDIEN DES SECRETS", description: "Vous protégez les vérités" },
+                { titre: "CHASSEUR DE RÊVES", description: "Vous traquez les cauchemars" },
+                { titre: "ÉCHO DES ABÎMES", description: "Votre voix porte les avertissements" }
+            ];
+            const userFunction = functions[Math.floor(Math.random() * functions.length)];
+            
+            // Nouvel utilisateur avec 50 âmes de départ
+            const newUser = { 
+                id: Date.now(), 
+                nom, 
+                email, 
+                password: pwd, 
+                code,
+                function: userFunction,
+                souls: 50 // Âmes de départ
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('nightmare_users', JSON.stringify(users));
+
+            emailjs.init(EMAILJS_CONFIG.PUBLIC_KEY);
+            emailjs.send(EMAILJS_CONFIG.SERVICE_ID, EMAILJS_CONFIG.TEMPLATE_ID, {
+                user_name: nom,
+                user_email: email,
+                special_code: code,
+                user_function: userFunction.titre,
+                to_email: email
+            }).catch(console.log);
+
+            success.innerHTML = 'INSCRIPTION RÉUSSIE<br>CODE: ' + code + '<br>+50 Âmes de bienvenue !';
+            success.style.display = 'block';
+            document.getElementById('signupForm').reset();
+            addLog('SIGNUP', `Nouvel utilisateur : ${email} (+50 âmes)`);
+            setTimeout(() => {
+                switchAuthTab('signin');
+                showPage('auth');
+            }, 2000);
+            return false;
+        }
+
+        function handleSignin(e) {
+            e.preventDefault();
+            const email = document.getElementById('signin-email').value;
+            const code = document.getElementById('signin-code').value.toUpperCase();
+            const error = document.getElementById('signin-error');
+            
+            error.style.display = 'none';
+
+            // Vérifier si c'est un propriétaire
+            const owner = OWNERS.find(o => o.email === email && o.code === code);
+            if (owner) {
+                let ownerUser = users.find(u => u.email === owner.email);
+                if (!ownerUser) {
+                    ownerUser = {
+                        id: 'owner_' + Date.now(),
+                        nom: owner.nom,
+                        email: owner.email,
+                        code: owner.code,
+                        function: { titre: "MAÎTRE SUPRÊME", description: "Gardien de l'antre" },
+                        souls: 999999 // Âmes infinies pour le maître
+                    };
+                    users.push(ownerUser);
+                    localStorage.setItem('nightmare_users', JSON.stringify(users));
+                }
+                currentUser = ownerUser;
+                localStorage.setItem('nightmare_current_user', JSON.stringify(ownerUser));
+                addLog('LOGIN', `Connexion du MAÎTRE : ${owner.nom}`);
+                showMainApp();
+                return false;
+            }
+
+            // Sinon, vérifier normalement
+            const user = users.find(u => u.email === email && u.code === code);
+            if (!user) {
+                error.textContent = 'ACCÈS REFUSÉ';
+                error.style.display = 'block';
+                return false;
+            }
+
+            currentUser = user;
+            localStorage.setItem('nightmare_current_user', JSON.stringify(user));
+            addLog('LOGIN', `Connexion de ${email}`);
+            showMainApp();
+            return false;
+        }
+
+        function showMainApp() {
+            document.getElementById('page-auth').classList.remove('active');
+            document.getElementById('userInfo').style.display = 'flex';
+            document.getElementById('currentUserName').textContent = getOwnerName(currentUser);
+            updateDeleteButtonVisibility();
+            updateNavLinksVisibility();
+            updateSoulsDisplay();
+            showPage('home');
+        }
+
+        function logout() {
+            addLog('LOGOUT', `Déconnexion de ${currentUser.email}`);
+            currentUser = null;
+            localStorage.removeItem('nightmare_current_user');
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page-inscription').classList.add('active');
+            document.getElementById('userInfo').style.display = 'none';
+            updateDeleteButtonVisibility();
+            updateNavLinksVisibility();
+            updateSoulsDisplay();
+            
+            document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+            const inscriptionLink = document.querySelector('.nav-links a[onclick="showPage(\'inscription\')"]');
+            if (inscriptionLink) inscriptionLink.classList.add('active');
+        }
+
+        // FEED PUBLIC
+        function loadFeed() {
+            const feedDiv = document.getElementById('feed');
+            feedDiv.innerHTML = '';
+            
+            const allPosts = [...posts].sort((a, b) => b.timestamp - a.timestamp);
+            
+            if (allPosts.length === 0) {
+                feedDiv.innerHTML = '<div style="text-align:center; padding:2rem;">Aucune publication</div>';
+                return;
+            }
+            
+            allPosts.forEach(post => {
+                const author = users.find(u => u.id === post.userId) || { nom: 'Âme disparue', id: null };
+                feedDiv.appendChild(createPostElement(post, author));
+            });
+        }
+
+        function createPostElement(post, author) {
+            const div = document.createElement('div');
+            div.className = 'post';
+            
+            const isLiked = currentUser && post.likes && post.likes.includes(currentUser.id);
+            const likeIcon = isLiked ? '❤️' : '🩸';
+            
+            const deleteButton = (isOwner(currentUser)) ? 
+                `<button class="admin-btn danger" onclick="deletePost('${post.id}')" style="margin-left:1rem;">🗑️ SUPPRIMER</button>` : '';
+            
+            div.innerHTML = `
+                <div class="post-header">
+                    <span class="post-author" onclick="loadProfile(${post.userId})">${author.nom}</span>
+                    <span class="post-time">${new Date(post.timestamp).toLocaleString()}</span>
+                </div>
+                ${post.content ? `<div class="post-content">${post.content}</div>` : ''}
+                ${post.mediaUrl ? (post.mediaType === 'image' ? 
+                    `<div class="post-media"><img src="${post.mediaUrl}" alt="media" style="max-width:100%;"></div>` : 
+                    `<div class="post-media"><video src="${post.mediaUrl}" controls style="max-width:100%;"></video></div>`) : ''}
+                <div class="post-actions">
+                    <button class="like-btn" onclick="likePost(${post.id})">
+                        <span>${likeIcon}</span> <span class="like-count">${post.likes ? post.likes.length : 0}</span>
+                    </button>
+                    ${deleteButton}
+                </div>
+            `;
+            return div;
+        }
+
+        function deletePost(postId) {
+            if (confirm('⚠️ Supprimer cette publication ?')) {
+                posts = posts.filter(p => p.id !== postId);
+                localStorage.setItem('nightmare_posts', JSON.stringify(posts));
+                addLog('DELETE_POST', `Post ${postId} supprimé`);
+                loadFeed();
+            }
+        }
+
+        function likePost(postId) {
+            if (!currentUser) return;
+            const post = posts.find(p => p.id === postId);
+            if (!post) return;
+            
+            if (!post.likes) post.likes = [];
+            
+            const index = post.likes.indexOf(currentUser.id);
+            if (index === -1) {
+                post.likes.push(currentUser.id);
+                // Gagner des âmes pour le propriétaire du post qui reçoit un like
+                const postOwner = users.find(u => u.id === post.userId);
+                if (postOwner && postOwner.id !== currentUser.id) {
+                    addSoulsToUserDirect(postOwner.id, 1, 'Like reçu');
+                }
+            } else {
+                post.likes.splice(index, 1);
+            }
+            
+            localStorage.setItem('nightmare_posts', JSON.stringify(posts));
+            loadFeed();
+        }
+
+        // Fonction helper pour ajouter des âmes à un utilisateur directement
+        function addSoulsToUserDirect(userId, amount, reason) {
+            const user = users.find(u => u.id === userId);
+            if (user) {
+                user.souls = (user.souls || 0) + amount;
+                const transaction = {
+                    id: Date.now() + Math.random(),
+                    userId: userId,
+                    amount: amount,
+                    reason: reason,
+                    timestamp: new Date().toISOString()
+                };
+                soulsTransactions.push(transaction);
+                localStorage.setItem('nightmare_users', JSON.stringify(users));
+                localStorage.setItem('nightmare_souls', JSON.stringify(soulsTransactions));
+            }
+        }
+
+        // Profil
+        function loadProfile(userId) {
+            const profileDiv = document.getElementById('profile-view');
+            const user = users.find(u => u.id === userId);
+            if (!user) return;
+
+            const userPosts = posts.filter(p => p.userId === userId).sort((a, b) => b.timestamp - a.timestamp);
+            
+            let html = `
+                <div class="profile-header">
+                    <h2>${user.nom}</h2>
+                    <p>${user.function.titre} - ${user.function.description}</p>
+                    <div class="souls-wallet">
+                        <span>Âmes possédées :</span>
+                        <span class="souls-amount">${user.souls || 0} 🕷️</span>
+                    </div>
+                </div>
+            `;
+
+            // Tout le monde peut voir les profils, mais seul le propriétaire du profil peut publier
+            if (currentUser && currentUser.id === userId) {
+                html += `
+                    <div class="new-post">
+                        <h3>NOUVELLE PUBLICATION</h3>
+                        <div class="post-type-selector">
+                            <span class="post-type active" onclick="setPostType('text')">TEXTE</span>
+                            <span class="post-type" onclick="setPostType('image')">IMAGE</span>
+                            <span class="post-type" onclick="setPostType('video')">VIDÉO</span>
+                        </div>
+                        <textarea id="postContent" placeholder="Écrivez votre message..."></textarea>
+                        <input type="file" id="postFile" accept="image/*,video/*" style="display: none;">
+                        <button class="btn" onclick="publishPost()">PUBLIER</button>
+                    </div>
+                `;
+            }
+
+            html += `<h3>Publications de ${user.nom}</h3>`;
+            html += `<div class="feed" id="profilePosts"></div>`;
+            profileDiv.innerHTML = html;
+
+            const postsDiv = document.getElementById('profilePosts');
+            if (userPosts.length === 0) {
+                postsDiv.innerHTML = '<div style="padding:2rem;">Aucune publication</div>';
+            } else {
+                userPosts.forEach(p => postsDiv.appendChild(createPostElement(p, user)));
+            }
+        }
+
+        function setPostType(type) {
+            currentPostType = type;
+            document.querySelectorAll('.post-type').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+            document.getElementById('postFile').style.display = type === 'text' ? 'none' : 'block';
+        }
+
+        function publishPost() {
+            const content = document.getElementById('postContent').value;
+            const fileInput = document.getElementById('postFile');
+            let mediaUrl = null;
+            let mediaType = null;
+
+            if (currentPostType !== 'text' && fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                if (file.size > 50 * 1024 * 1024) {
+                    alert('FICHIER TROP LOURD (MAX 50MB)');
+                    return;
+                }
+                mediaUrl = URL.createObjectURL(file);
+                mediaType = file.type.startsWith('image') ? 'image' : 'video';
+            }
+
+            const newPost = {
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                content: content,
+                mediaUrl: mediaUrl,
+                mediaType: mediaType,
+                timestamp: Date.now(),
+                likes: []
+            };
+            
+            posts.push(newPost);
+            localStorage.setItem('nightmare_posts', JSON.stringify(posts));
+            
+            // Gagner des âmes pour la publication
+            earnSouls('post');
+            
+            addLog('PUBLISH', `Nouvelle publication de ${currentUser.email}`);
+            alert('Publication réussie !');
+            document.getElementById('postContent').value = '';
+            if (fileInput) fileInput.value = '';
+            loadProfile(currentUser.id);
+            loadFeed();
+        }
+
+        // Chat
+        function loadChat() {
+            const userList = document.getElementById('userList');
+            userList.innerHTML = '';
+            
+            // Pour le maître, il voit tous les utilisateurs avec un badge spécial
+            const others = users.filter(u => u.id !== currentUser.id);
+            
+            others.forEach(u => {
+                const div = document.createElement('div');
+                div.className = `user-item ${selectedChatUser === u.id ? 'selected' : ''}`;
+                if (isOwner(currentUser)) {
+                    div.classList.add('surveillance');
+                }
+                div.innerHTML = `
+                    ${u.nom}
+                    ${isOwner(currentUser) ? '<span class="surveillance-badge">👁️</span>' : ''}
+                `;
+                div.onclick = () => selectChatUser(u.id);
+                userList.appendChild(div);
+            });
+
+            // Afficher l'indicateur de surveillance pour le maître
+            const surveillanceIndicator = document.getElementById('surveillanceIndicator');
+            if (surveillanceIndicator) {
+                surveillanceIndicator.style.display = isOwner(currentUser) ? 'inline' : 'none';
+            }
+
+            if (selectedChatUser) {
+                displayChatMessages(selectedChatUser);
+            } else {
+                document.getElementById('chatInputArea').style.display = 'none';
+            }
+        }
+
+        function selectChatUser(userId) {
+            selectedChatUser = userId;
+            document.querySelectorAll('.user-item').forEach(el => el.classList.remove('selected'));
+            event.target.classList.add('selected');
+            displayChatMessages(userId);
+        }
+
+        function displayChatMessages(userId) {
+            const user = users.find(u => u.id === userId);
+            const isMaster = isOwner(currentUser);
+            
+            document.getElementById('chatHeader').innerHTML = `
+                <span>Chat avec ${user.nom} ${isMaster ? '👁️ (SURVEILLANCE)' : ''}</span>
+                <span class="surveillance-mode" style="display: ${isMaster ? 'inline' : 'none'};">👁️ MODE SURVEILLANCE ACTIVÉ</span>
+            `;
+            
+            const msgsDiv = document.getElementById('chatMessages');
+            msgsDiv.innerHTML = '';
+            
+            // Pour le maître : voir TOUS les messages de cet utilisateur
+            let conv;
+            if (isMaster) {
+                // Le maître voit tous les messages où cet utilisateur est impliqué
+                conv = messages.filter(m => 
+                    m.from === userId || m.to === userId
+                ).sort((a, b) => a.timestamp - b.timestamp);
+            } else {
+                // Utilisateur normal : voit seulement ses conversations avec cette personne
+                conv = messages.filter(m => 
+                    (m.from === currentUser.id && m.to === userId) ||
+                    (m.from === userId && m.to === currentUser.id)
+                ).sort((a, b) => a.timestamp - b.timestamp);
+            }
+
+            conv.forEach(m => {
+                const fromUser = users.find(u => u.id === m.from);
+                const toUser = users.find(u => u.id === m.to);
+                
+                const div = document.createElement('div');
+                div.className = `message-item ${m.from === currentUser.id ? 'sent' : 'received'}`;
+                
+                if (isMaster && m.from !== currentUser.id && m.to !== currentUser.id) {
+                    // Le maître voit les messages entre d'autres personnes
+                    div.innerHTML = `
+                        <div class="message-sender">👁️ ${fromUser.nom} → ${toUser.nom}</div>
+                        <div>${m.text}</div>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <div class="message-sender">${m.from === currentUser.id ? 'Vous' : fromUser.nom}</div>
+                        <div>${m.text}</div>
+                    `;
+                }
+                msgsDiv.appendChild(div);
+            });
+            
+            // Le maître peut voir mais pas envoyer de messages dans les conversations des autres
+            if (isMaster && selectedChatUser !== currentUser.id) {
+                document.getElementById('chatInputArea').style.display = 'none';
+            } else {
+                document.getElementById('chatInputArea').style.display = 'flex';
+            }
+            
+            msgsDiv.scrollTop = msgsDiv.scrollHeight;
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatMessageInput');
+            const text = input.value.trim();
+            if (!text || !selectedChatUser) return;
+            
+            messages.push({
+                from: currentUser.id,
+                to: selectedChatUser,
+                text: text,
+                timestamp: Date.now()
+            });
+            localStorage.setItem('nightmare_messages', JSON.stringify(messages));
+            
+            // Gagner des âmes pour l'envoi de message
+            earnSouls('message');
+            
+            input.value = '';
+            displayChatMessages(selectedChatUser);
+        }
+
+        // Upload
+        function triggerFileUpload() {
+            document.getElementById('fileUpload').click();
+        }
+
+        function handleFileUpload(input) {
+            const file = input.files[0];
+            if (!file) return;
+            
+            if (file.size > 50 * 1024 * 1024) {
+                alert('FICHIER TROP LOURD (MAX 50MB)');
+                return;
+            }
+            
+            const url = URL.createObjectURL(file);
+            const type = file.type.startsWith('image') ? 'image' : 'video';
+            
+            const media = {
+                id: Date.now() + Math.random(),
+                userId: currentUser.id,
+                name: file.name,
+                url: url,
+                type: type,
+                timestamp: Date.now()
+            };
+            
+            mediaItems.push(media);
+            localStorage.setItem('nightmare_media', JSON.stringify(mediaItems));
+            
+            // Gagner des âmes pour l'upload
+            earnSouls('upload');
+            
+            addLog('UPLOAD', `Fichier uploadé par ${currentUser.email}`);
+            alert('Upload réussi !');
+            
+            if (confirm('Voulez-vous publier ce média dans le fil ?')) {
+                const newPost = {
+                    id: Date.now() + Math.random(),
+                    userId: currentUser.id,
+                    content: 'Nouveau média partagé',
+                    mediaUrl: url,
+                    mediaType: type,
+                    timestamp: Date.now(),
+                    likes: []
+                };
+                posts.push(newPost);
+                localStorage.setItem('nightmare_posts', JSON.stringify(posts));
+                alert('Média publié dans le fil !');
+                loadFeed();
+            }
+            
+            loadMedia();
+            input.value = '';
+        }
+
+        function loadMedia() {
+            const list = document.getElementById('mediaList');
+            if (!list) return;
+            
+            list.innerHTML = '';
+            const userMedia = mediaItems.filter(m => m.userId === currentUser?.id);
+            
+            userMedia.forEach(media => {
+                const div = document.createElement('div');
+                div.className = 'media-item';
+                div.innerHTML = `
+                    <div class="media-thumbnail">
+                        ${media.type === 'image' ? 
+                            `<img src="${media.url}" alt="media" style="max-width:100%; max-height:150px;">` : 
+                            `<video src="${media.url}" controls style="max-width:100%; max-height:150px;"></video>`}
+                    </div>
+                    <div>${media.name}</div>
+                `;
+                list.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
